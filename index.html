@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sos el Referí — Bicipolo Latam</title>
+<style>
+  :root{
+    --bg: #0a0a0a;
+    --panel: #121212;
+    --ink: #f2f2f0;
+    --muted: #6b6b6b;
+    --violet: #8b5cf6;
+    --violet-dim: rgba(139,92,246,0.12);
+    --wrong: #ff4d2e;
+    --wrong-dim: rgba(255,77,46,0.12);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px 16px;
+  }
+  .num-font{
+    font-family: Impact, "Franklin Gothic Bold", "Arial Black", sans-serif;
+    letter-spacing: 0.5px;
+  }
+  .app{ width:100%; max-width:720px; }
+
+  /* ---------- INTRO ---------- */
+  .intro{ text-align:center; }
+  .intro .eyebrow{
+    font-size:0.75rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:18px;
+  }
+  .intro h1{
+    font-size: clamp(2.4rem, 9vw, 4.2rem);
+    line-height:0.95;
+    font-family: Impact, "Franklin Gothic Bold", "Arial Black", sans-serif;
+    letter-spacing:0.5px;
+  }
+  .intro h1 .accent{ color:var(--violet); }
+  .intro p.desc{
+    color:#c9c9c9;
+    max-width:480px;
+    margin:22px auto 30px;
+    font-size:1.05rem;
+    line-height:1.5;
+  }
+  .btn-primary{
+    display:inline-block;
+    width:100%;
+    max-width:420px;
+    background:var(--violet);
+    color:#0a0a0a;
+    font-weight:800;
+    font-size:1.15rem;
+    letter-spacing:0.03em;
+    border:none;
+    border-radius:12px;
+    padding:18px 24px;
+    cursor:pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn-primary:hover{ background:#a480ff; }
+  .btn-primary:active{ transform: scale(0.98); }
+  .intro .footnote{
+    margin-top:16px;
+    font-size:0.8rem;
+    color:var(--muted);
+  }
+
+  /* ---------- QUIZ ---------- */
+  .quiz{ display:none; }
+  .progress-track{
+    height:3px;
+    width:100%;
+    background:#1e1e1e;
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--violet), var(--wrong));
+    width:0%;
+    transition: width 0.3s ease;
+  }
+  .quiz-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:8px;
+  }
+  .quiz-meta .qcount{
+    font-size:0.8rem;
+    color:var(--muted);
+    letter-spacing:0.05em;
+  }
+  .quiz-meta .category{
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-top:2px;
+  }
+  .score-pill{
+    background:var(--violet-dim);
+    color:var(--violet);
+    font-weight:800;
+    font-size:0.85rem;
+    border-radius:999px;
+    padding:6px 14px;
+    white-space:nowrap;
+  }
+  .big-num{
+    font-size: clamp(3rem, 12vw, 4.5rem);
+    color:#2a2a2a;
+    line-height:1;
+    margin: 10px 0 4px;
+  }
+  .scenario{
+    font-size:1.15rem;
+    line-height:1.5;
+    margin-bottom:22px;
+    color:var(--ink);
+  }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .option{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--panel);
+    border:1.5px solid #232323;
+    border-radius:12px;
+    padding:16px 18px;
+    cursor:pointer;
+    font-size:1rem;
+    color:#dcdcdc;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .option:hover{ border-color:#3a3a3a; }
+  .option .letter{
+    flex-shrink:0;
+    width:28px; height:28px;
+    border-radius:8px;
+    background:#1c1c1c;
+    color:#888;
+    font-weight:800;
+    font-size:0.85rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .option.selected-correct{
+    border-color:var(--violet);
+    background:var(--violet-dim);
+    color:var(--violet);
+  }
+  .option.selected-correct .letter{ background:var(--violet); color:#0a0a0a; }
+  .option.selected-wrong{
+    border-color:var(--wrong);
+    background:var(--wrong-dim);
+    color:var(--wrong);
+  }
+  .option.selected-wrong .letter{ background:var(--wrong); color:#0a0a0a; }
+  .option.reveal-correct{
+    border-color:var(--violet);
+    color:var(--violet);
+  }
+  .option.disabled{ cursor:default; }
+
+  .feedback{
+    display:none;
+    margin-top:20px;
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .feedback-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 18px;
+    font-weight:800;
+    font-size:0.95rem;
+  }
+  .feedback-bar.correct{ background:var(--violet); color:#0a0a0a; }
+  .feedback-bar.wrong{ background:var(--wrong); color:#0a0a0a; }
+  .feedback-body{
+    background:var(--panel);
+    padding:16px 18px 18px;
+    font-size:0.95rem;
+    line-height:1.5;
+    color:#cfcfcf;
+  }
+  .feedback-body .ref{
+    display:block;
+    margin-top:10px;
+    font-size:0.78rem;
+    color:var(--muted);
+  }
+  .next-btn{
+    display:none;
+    width:100%;
+    margin-top:16px;
+    background:var(--violet);
+    color:#0a0a0a;
+    border:none;
+    border-radius:12px;
+    padding:16px;
+    font-weight:800;
+    font-size:1rem;
+    cursor:pointer;
+  }
+  .next-btn:hover{ background:#a480ff; }
+
+  /* ---------- RESULT ---------- */
+  .result{ display:none; text-align:center; }
+  .result .eyebrow{
+    font-size:0.75rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .result .score-big{
+    font-family: Impact, "Franklin Gothic Bold", "Arial Black", sans-serif;
+    font-size: clamp(2.6rem, 10vw, 3.6rem);
+    color:#f3b23b;
+  }
+  .result p.verdict{
+    max-width:440px;
+    margin:16px auto 30px;
+    color:#c9c9c9;
+    font-size:1.05rem;
+    line-height:1.5;
+  }
+  .ring-wrap{ position:relative; width:170px; height:170px; margin:0 auto 34px; }
+  .ring-wrap svg{ transform: rotate(-90deg); width:170px; height:170px; }
+  .ring-bg{ fill:none; stroke:#1e1e1e; stroke-width:10; }
+  .ring-fg{ fill:none; stroke:var(--violet); stroke-width:10; stroke-linecap:round; transition: stroke-dashoffset 0.6s ease; }
+  .ring-label{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-label .frac{ font-weight:800; font-size:1.5rem; }
+  .ring-label .pct{ font-size:0.75rem; color:var(--muted); margin-top:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill, .ring-fg, .option, .btn-primary{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- INTRO -->
+  <div class="intro" id="screen-intro">
+    <div class="eyebrow">Bicipolo Latam</div>
+    <h1>SOS<br>EL<span class="accent"> REFERÍ</span></h1>
+    <p class="desc">40 situaciones reales de cancha, basadas en el Reglamento EHBA. Marcá bien la sanción, o la banda de bici polo se va a dar cuenta.</p>
+    <button class="btn-primary" onclick="startQuiz()">3, 2, 1, POLO</button>
+    <div class="footnote">40 preguntas, en orden aleatorio cada vez.</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz" id="screen-quiz">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="quiz-head">
+      <div class="quiz-meta">
+        <div class="qcount" id="qCount">P 1 / 17</div>
+        <div class="category" id="qCategory"></div>
+      </div>
+      <div class="score-pill" id="scorePill">0/0</div>
+    </div>
+    <div class="big-num num-font" id="qNumber">01</div>
+    <div class="scenario" id="qScenario"></div>
+    <div class="options" id="qOptions"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-bar" id="feedbackBar"></div>
+      <div class="feedback-body">
+        <span id="feedbackText"></span>
+        <span class="ref" id="feedbackRef"></span>
+      </div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="screen-result">
+    <div class="eyebrow">Tu veredicto</div>
+    <div class="score-big" id="resultScore">0 / 17</div>
+    <p class="verdict" id="resultVerdict"></p>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 170 170">
+        <circle class="ring-bg" cx="85" cy="85" r="75"></circle>
+        <circle class="ring-fg" id="ringFg" cx="85" cy="85" r="75"></circle>
+      </svg>
+      <div class="ring-label">
+        <div class="frac" id="ringFrac">0/17</div>
+        <div class="pct" id="ringPct">0% correcto</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="restartQuiz()">Reintentar</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS_BASE = [
+  {
+    category: "Llevar la pelota",
+    scenario: "Alguien sostiene la pelota en la cabeza del taco, dejando que la gravedad la mantenga ahí mientras avanza en bici.",
+    options: ["Scoop legal","Llevar, no permitido","Shuffle","Legal si está debajo del manubrio"],
+    correct: 1,
+    explanation: "Si la gravedad sostiene la pelota en la cabeza del mallet, eso es Llevar, no Scoop. Llevar no está permitido.",
+    ref: "Ref: 4.6"
+  },
+  {
+    category: "Arco desplazado sin intención",
+    scenario: "El arco se corre levemente durante el juego normal, sin intención. No afecta el desarrollo ni la visión de quien es Juez de Línea.",
+    options: ["Detenimiento inmediato","Sanción a quien defiende","El juego puede continuar","Gol otorgado"],
+    correct: 2,
+    explanation: "Un pequeño desplazamiento accidental del arco no detiene el juego automáticamente. Si no afecta el desarrollo ni la visión, se sigue jugando.",
+    ref: "Ref: 5.11.3, 5.11.5"
+  },
+  {
+    category: "Pantalla para ganar una pelota libre",
+    scenario: "Una pelota libre está a dos metros. Quien está más cerca angula su bicicleta para proteger la trayectoria y termina tomando posesión.",
+    options: ["Juego continúa","Interferencia con la Bicicleta","Interferencia con el Cuerpo","Hacer tiempo"],
+    correct: 0,
+    explanation: "Quien está más cerca de la pelota puede hacer una 'pantalla' dentro de los 3m próximos para ganar posesión de manera segura, sin sanción.",
+    ref: "Ref: 6.1.3.1.3.1"
+  },
+  {
+    category: "Ventaja y gol con sanción pendiente",
+    scenario: "Quien defiende comete una infracción de Sanción Menor, pero el equipo que ataca mantiene la posesión bajo Ventaja y anota un gol.",
+    options: ["El gol vale y la Sanción Menor se cumple igual","El gol vale y la Sanción Menor pendiente se descarta","El gol no vale","Se reinicia con justa"],
+    correct: 1,
+    explanation: "Si el equipo en Ventaja anota un gol, un Cambio de Posesión o una Sanción Menor pendiente queda sin efecto. El gol es la ventaja.",
+    ref: "Ref: 8.3.4, 8.3.4.1"
+  },
+  {
+    category: "Pantalla a quien ya pisó",
+    scenario: "Alguien pisa y se dirige a tocar el Área de tap-in. Un rival le bloquea el camino a propósito para retrasarlo.",
+    options: ["Juego continúa","Conducta Antideportiva","Pantalla legal","Hacer tiempo sobre quien pisó"],
+    correct: 1,
+    explanation: "No se puede molestar a quien pisó. Debe poder ir a tocar el tap-in sin que le hagan pantalla a propósito.",
+    ref: "Ref: 6.1.2.1, 6.2.1.6"
+  },
+  {
+    category: "Pie en el piso",
+    scenario: "Alguien apoya un pie en el piso durante el juego.",
+    options: ["Pisó","Juego continúa","Sanción Menor","Cambio de posesión automático"],
+    correct: 0,
+    explanation: "Apoyar el pie en cualquier superficie que no sea la bicicleta o la pared del perímetro es Pisar. A tocar el tap-in.",
+    ref: "Ref: 6.2.1.1"
+  },
+  {
+    category: "Contacto de hombro dentro de los 3m",
+    scenario: "Dos participantes van directo a una pelota libre a dos metros. Uno hace contacto de hombro alto y parejo.",
+    options: ["Juego continúa","Interferencia con el Cuerpo","Carga","Sanción Mayor"],
+    correct: 0,
+    explanation: "Cerca de una pelota libre, el contacto de hombro alto y parejo es parte de la disputa normal, siempre que la pelota esté dentro de los 3m.",
+    ref: "Ref: 6.1.3.2.1.1, 6.3.2"
+  },
+  {
+    category: "Acomodar el arco desplazado",
+    scenario: "Quien defiende, dentro del Área, acomoda levemente un arco que se corrió, sin que esto interfiera con el juego.",
+    options: ["Pisó","Juego continúa","Sanción Menor","Hacer tiempo"],
+    correct: 1,
+    explanation: "Reacomodar el arco desde el Área está permitido si no interfiere con el juego, y no se considera Pisar.",
+    ref: "Ref: 5.11.5.1, 6.2.1.4.1"
+  },
+  {
+    category: "Taco atrapado en la bici",
+    scenario: "El taco de un participante queda atrapado en la bicicleta de un rival y le hace pisar.",
+    options: ["Juego continúa","Zancadilla","Hachazo","Hacer tiempo"],
+    correct: 1,
+    explanation: "Un taco que queda atrapado en la bicicleta de un rival y provoca que pise es Zancadilla.",
+    ref: "Ref: 6.4.5.2"
+  },
+  {
+    category: "Taco caído que afecta el juego",
+    scenario: "Un taco caído bloquea que la pelota llegue a un rival.",
+    options: ["Juego continúa","Infracción por Taco Caído","Legal si fue sin querer","Reinicio con justa"],
+    correct: 1,
+    explanation: "Si el taco caído afecta el desarrollo del juego de alguna manera, se cobra Infracción por Taco Caído.",
+    ref: "Ref: 6.4.8.2.1"
+  },
+  {
+    category: "Patear la pelota",
+    scenario: "Alguien patea la pelota a propósito para pasársela a quien es su compañera o compañero.",
+    options: ["Juego continúa","Infracción por Patear, Sanción Menor","Legal si no va hacia el arco","Shuffle"],
+    correct: 1,
+    explanation: "Patear la pelota no es un pase válido. Es Infracción por Patear con Sanción Menor.",
+    ref: "Ref: 6.3.4"
+  },
+  {
+    category: "Contacto incidental entre bicicletas",
+    scenario: "Dos participantes disputan la posesión y hay contacto leve entre bicicletas que no afecta el juego ni es peligroso.",
+    options: ["Juego continúa","Sanción Menor","Sanción Mayor","Cambio de posesión automático"],
+    correct: 0,
+    explanation: "El contacto entre bicicletas incidental, que no afecta el juego y no resulta peligroso, no se sanciona.",
+    ref: "Ref: 6.2.3.2"
+  },
+  {
+    category: "Retener con el cuerpo",
+    scenario: "Alguien usa su cuerpo para atrapar el taco de un rival e impedirle moverlo.",
+    options: ["Juego continúa","Retener","Hachazo","Pantalla legal"],
+    correct: 1,
+    explanation: "Usar el cuerpo para atrapar o retener el taco, la bicicleta o el cuerpo de un rival es Retener.",
+    ref: "Ref: 6.3.3"
+  },
+  {
+    category: "Taco en el aire cerca de un rival",
+    scenario: "La pelota rebota en el aire. A menos de dos metros de un rival, alguien abanica el taco por encima de la altura del manubrio del rival y contacta la pelota.",
+    options: ["Juego continúa","Taco en el Aire","Legal si no golpea al rival","Hachazo"],
+    correct: 1,
+    explanation: "No hace falta golpear a nadie para que sea Taco en el Aire. Abanicar por encima del manubrio de un rival cercano ya alcanza.",
+    ref: "Ref: 6.4.4.1"
+  },
+  {
+    category: "Pelota sale del Área",
+    scenario: "Después de una disputa, la pelota sale del Área. Dos participantes en ataque y dos en defensa se quedan dentro por más de tres segundos.",
+    options: ["Juego continúa","Violación de Área para todxs excepto unx participante en defensa","Se sanciona solo a quienes atacan","Se sanciona solo a quienes defienden"],
+    correct: 1,
+    explanation: "Cuando la pelota sale del Área, todxs tienen 3 segundos para abandonarla, excepto una o un participante en defensa.",
+    ref: "Ref: 6.1.4.4"
+  },
+  {
+    category: "Segundo defensor con clara ocasión de gol",
+    scenario: "Un segundo defensor entra al Área antes de tiempo y se queda ahí, mientras el equipo rival tiene una clara ocasión de gol con una pelota libre cerca del Área.",
+    options: ["Juego continúa","Solo cambio de posesión","Sanción Menor","Gol otorgado automáticamente"],
+    correct: 2,
+    explanation: "Al haber una clara ocasión de gol, esto es más que un simple cambio de posesión: el defensor de más le quita una ventaja real al equipo rival. Es Sanción Menor.",
+    ref: "Ref: 6.1.4.6, 7.2"
+  },
+  {
+    category: "Pie contra la pared",
+    scenario: "Alguien se apoya con el pie contra la pared vertical del perímetro para mantener el equilibrio.",
+    options: ["Pisó","Juego continúa","Sanción Menor","Hacer tiempo"],
+    correct: 1,
+    explanation: "La cara vertical de la pared del perímetro está permitida para apoyarse. El piso, no; la parte de arriba de la pared, tampoco.",
+    ref: "Ref: 6.2.1.1, 6.2.1.4"
+  },
+  {
+    category: "Salida en falso en la justa",
+    scenario: "Antes del silbatazo inicial, alguien de un equipo abandona su posición en la justa.",
+    options: ["Juego continúa","Salida en Falso: sanción y posesión al equipo que pierde la justa","Sanción Mayor automática","Se repite la justa sin sanción"],
+    correct: 1,
+    explanation: "Una Salida en Falso se señala si alguien abandona su posición antes del silbatazo. Si de ahí surge una ventaja, hay sanción y la posesión pasa al equipo que pierde la justa.",
+    ref: "Ref: 5.2.1.1, 5.2.1.1.2"
+  },
+  {
+    category: "Desistir cerca de la pelota en la justa",
+    scenario: "Quien justa está a menos de 3 metros de la pelota y decide frenar para no chocar con su rival.",
+    options: ["Legal, puede desistir","Infracción: no puede desistir tan cerca","Sanción Mayor","Cambio de posesión automático"],
+    correct: 1,
+    explanation: "Una vez que quien justa está a unos 3m de la pelota, ya no puede desistir de la justa.",
+    ref: "Ref: 5.2.3.2.1"
+  },
+  {
+    category: "Interferencia peligrosa en la justa",
+    scenario: "Durante la justa, alguien se cruza en la trayectoria de quien justa del equipo rival y provoca una caída peligrosa.",
+    options: ["Juego continúa","Sanción Menor","Sanción Mayor","Mala Conducta"],
+    correct: 2,
+    explanation: "Interferir con la trayectoria de la justa del rival de forma considerada peligrosa se sanciona como Sanción Mayor.",
+    ref: "Ref: 5.2.3.3, 5.2.3.3.1"
+  },
+  {
+    category: "Detenimiento de juego no acatado",
+    scenario: "Quien es Referee Principal silba un Detenimiento de Juego, pero un equipo sigue jugando la pelota unos segundos más porque estaba por convertir.",
+    options: ["El gol vale si entra","Debe detenerse igual, sin importar las circunstancias","Se permite terminar la jugada","Se anota como Ventaja"],
+    correct: 1,
+    explanation: "Ante un silbatazo de Detenimiento de Juego, el juego debe parar sin importar las circunstancias.",
+    ref: "Ref: 5.3.1.1"
+  },
+  {
+    category: "Reanudación sin confirmar listos",
+    scenario: "Quien es Referee Principal pregunta si el equipo sin posesión está listo, y ese equipo no responde dentro de los diez segundos.",
+    options: ["Se espera sin límite de tiempo","Sanción por Hacer Tiempo","Se anota gol automático","Cambio de posesión"],
+    correct: 1,
+    explanation: "Si el equipo sin posesión no confirma estar listo dentro de los 10 segundos, se aplica una Sanción por Hacer Tiempo.",
+    ref: "Ref: 5.4.1.2, 6.1.1"
+  },
+  {
+    category: "Gol después del silbato",
+    scenario: "La pelota cruza completamente la Línea de Gol después de haberse escuchado un silbatazo.",
+    options: ["Gol válido","Gol no válido","Gol en contra","Se repite la jugada"],
+    correct: 1,
+    explanation: "Ninguna pelota que cruce la Línea de Gol después de un silbatazo se considera gol.",
+    ref: "Ref: 5.6.2.2"
+  },
+  {
+    category: "Gol en contra",
+    scenario: "Alguien en defensa desvía sin querer la pelota y esta termina cruzando completamente su propia Línea de Gol.",
+    options: ["No se otorga nada, pelota fuera de juego","Gol en contra, punto para el equipo rival","Se anula por ser involuntario","Sanción Menor a quien defiende"],
+    correct: 1,
+    explanation: "Cualquier acción de cualquier participante que termine con la pelota cruzando su propia Línea de Gol es Gol en Contra.",
+    ref: "Ref: 5.6.3.1"
+  },
+  {
+    category: "Pelota atascada en el equipamiento",
+    scenario: "La pelota queda atrapada entre los rayos de la bicicleta de alguien que juega en ataque.",
+    options: ["Pelota libre para cualquiera","Se pierde la posesión: es del equipo en cuyo equipamiento se atascó","Gol otorgado al rival","Se reinicia con justa"],
+    correct: 1,
+    explanation: "Cuando la pelota queda atascada en el equipamiento de alguien, ese equipo pierde la posesión.",
+    ref: "Ref: 5.7.2.1.1"
+  },
+  {
+    category: "Reanudación tras una lesión",
+    scenario: "Después de un Detenimiento de Juego por lesión, sin que se haya aplicado ninguna sanción, ¿a quién vuelve la posesión?",
+    options: ["Al equipo que la tenía antes del detenimiento","Se reinicia siempre con justa","Al equipo que no tuvo la lesión","Queda a discreción del público"],
+    correct: 0,
+    explanation: "La posesión vuelve al equipo que la tenía cuando ocurrió el detenimiento, salvo que se haya aplicado una sanción.",
+    ref: "Ref: 5.8.2"
+  },
+  {
+    category: "Tiempo Fuera por daño mecánico causado por un rival",
+    scenario: "En formato 3v3, la bicicleta de alguien sufre un daño mecánico causado por un rival y necesita reparación.",
+    options: ["Tiempo Fuera de 5 minutos, no se descuenta de los asignados","Se descuenta de los Tiempos Fuera del equipo","No hay Tiempo Fuera, debe seguir jugando","Cambio de posesión automático"],
+    correct: 0,
+    explanation: "Un problema mecánico causado por un contrincante da derecho a un Tiempo Fuera de 5 minutos que no se descuenta de los asignados al equipo.",
+    ref: "Ref: 5.10.1.5"
+  },
+  {
+    category: "Equipamiento inseguro",
+    scenario: "Quien es Referee Principal considera que el casco de alguien no es seguro y detiene el partido.",
+    options: ["El equipo debe usar un Tiempo Fuera para solucionarlo o cambiar de bici","Se expulsa directamente a quien participa","Se continúa igual, es responsabilidad de esa persona","Sanción Mayor automática"],
+    correct: 0,
+    explanation: "Ante equipamiento considerado inseguro, el equipo debe recurrir a uno de sus Tiempos Fuera para resolver el problema o cambiar de bicicleta.",
+    ref: "Ref: 5.12.2"
+  },
+  {
+    category: "Hacer tiempo bloqueando contra el perímetro",
+    scenario: "Alguien bloquea la pelota inclinando su bici contra la pared del perímetro, impidiendo que el resto juegue sobre ella.",
+    options: ["Juego continúa","Hacer Tiempo","Interferencia con la Bicicleta","Conducta Antideportiva"],
+    correct: 1,
+    explanation: "Bloquear la pelota contra el perímetro impidiendo que otras personas jueguen sobre ella es una forma de Hacer Tiempo.",
+    ref: "Ref: 6.1.1.2"
+  },
+  {
+    category: "Protesta excesiva",
+    scenario: "Alguien protesta de forma excesiva una decisión de quien es Referee Principal.",
+    options: ["Juego continúa sin sanción","Conducta Antideportiva","Sanción Mayor directa","Mala Conducta directa"],
+    correct: 1,
+    explanation: "La protesta excesiva a Oficiales de Partido está contemplada como Conducta Antideportiva.",
+    ref: "Ref: 6.1.2.1"
+  },
+  {
+    category: "Ataque a un oficial",
+    scenario: "Alguien insulta y empuja a quien es Juez de Línea durante una discusión.",
+    options: ["Sanción Menor","Sanción Mayor","Mala Conducta automática","Solo advertencia verbal"],
+    correct: 2,
+    explanation: "Atacar verbal o físicamente a cualquier Oficial de Partido recibe automáticamente una Sanción por Mala Conducta.",
+    ref: "Ref: 6.1.2.2.1"
+  },
+  {
+    category: "Pantalla lejos de una pelota libre",
+    scenario: "Alguien que no está en posesión de la pelota hace una pantalla activa contra un rival que tampoco tiene posesión, lejos de cualquier pelota libre disputada.",
+    options: ["Juego continúa, nadie tiene la pelota","Infracción por Interferencia con la Bicicleta","Sanción Mayor","Hacer tiempo"],
+    correct: 1,
+    explanation: "Hacer una pantalla contra alguien que tampoco está en posesión, sin que sea para disputar una pelota libre cercana, es Interferencia con la Bicicleta.",
+    ref: "Ref: 6.1.3.1.1.1"
+  },
+  {
+    category: "Pantalla para cederle la pelota a un compañero",
+    scenario: "Alguien que disputa una pelota libre hace una pantalla, no para quedarse con la posesión, sino para que la tome quien es su compañera de equipo.",
+    options: ["Legal, es estrategia de equipo","Infracción por Interferencia con la Bicicleta","Sanción Mayor","Conducta Antideportiva"],
+    correct: 1,
+    explanation: "La pantalla en disputa de una pelota libre solo está permitida para ganar posesión unx mismx, no para cedérsela a otrx compañerx.",
+    ref: "Ref: 6.1.3.1.3.2"
+  },
+  {
+    category: "Enganchar el taco de quien lleva la pelota",
+    scenario: "Alguien engancha con su taco el taco de quien lleva la pelota, sobre una pelota que ese rival no puede jugar de inmediato.",
+    options: ["Juego continúa","Interferencia con el Taco","Hachazo","Golpear"],
+    correct: 1,
+    explanation: "Enganchar el taco de quien lleva la pelota, sobre una pelota que no puede jugarse de inmediato, es Interferencia con el Taco.",
+    ref: "Ref: 6.1.3.3.2"
+  },
+  {
+    category: "Violación de Área sin ocasión clara de gol",
+    scenario: "Dos participantes en defensa permanecen en el Área por más de 3 segundos antes de que llegue la pelota, sin que el equipo rival tenga una ocasión clara de gol.",
+    options: ["Juego continúa","Cambio de posesión en la primera vez","Sanción Menor directa","Gol otorgado"],
+    correct: 1,
+    explanation: "Si la Violación de Área ocurre sin que el rival tenga una ocasión clara de gol, la primera vez se sanciona con un simple Cambio de Posesión.",
+    ref: "Ref: 6.1.4.5"
+  },
+  {
+    category: "Sustitución ilegal en formato Squad",
+    scenario: "En formato Squad, quien entra a la cancha interfiere con un rival mientras quien sale todavía no cruzó del todo el límite de la cancha.",
+    options: ["Juego continúa","Sanción Menor por Sustitución Ilegal","Sanción Mayor automática","Expulsión directa"],
+    correct: 1,
+    explanation: "Interferir activamente con la pelota o con un rival durante una sustitución, desde el Área de Transición, se sanciona como Sanción Menor por Sustitución Ilegal.",
+    ref: "Ref: 6.1.5.2.1"
+  },
+  {
+    category: "Tumbar -Toppling-",
+    scenario: "Alguien que está perdiendo el equilibrio empuja a un rival, y gracias a ese contacto recupera el equilibrio mientras el rival pisa.",
+    options: ["Juego continúa, fue sin querer","Sanción por Tumbar","Sanción Mayor por Fuerza Excesiva","Hacer tiempo"],
+    correct: 1,
+    explanation: "Si alguien en proceso de perder el equilibrio provoca que un rival pise, y con ese contacto recupera el propio equilibrio, se sanciona como Tumbar.",
+    ref: "Ref: 6.2.2.2"
+  },
+  {
+    category: "Contacto de T-bone",
+    scenario: "Alguien inicia contacto con un rival agregando impulso con la rueda delantera en la dirección en la que se desplaza.",
+    options: ["Juego continúa","Contacto de T-bone","Contacto de Barrido","Contacto de Pedaleo"],
+    correct: 1,
+    explanation: "Iniciar contacto agregando impulso con la rueda o el pedal en la dirección del desplazamiento es un Contacto de T-bone.",
+    ref: "Ref: 6.2.3.1.1"
+  },
+  {
+    category: "Contacto con el manubrio",
+    scenario: "Alguien, al pasar cerca, golpea con su cuerpo el manubrio de la bicicleta de un rival.",
+    options: ["Juego continúa","Contacto con el Manubrio","Contacto con el Brazo de Dirección","Carga"],
+    correct: 1,
+    explanation: "Iniciar contacto con el manubrio de cualquier rival se sanciona específicamente como Contacto con el Manubrio.",
+    ref: "Ref: 6.3.6.1"
+  },
+  {
+    category: "Extensión con el brazo",
+    scenario: "Alguien extiende el brazo hacia afuera desde el hombro para empujar a un rival con la mano.",
+    options: ["Carga legal","Infracción por Extensión","Contacto con la Cabeza","Retener"],
+    correct: 1,
+    explanation: "Extender el brazo hacia arriba o hacia afuera del hombro para empujar, dar una estocada o un puñetazo es Infracción por Extensión.",
+    ref: "Ref: 6.3.1.1.3"
+  }
+];
+
+const LETTERS = ["A","B","C","D"];
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildQuestionSet(){
+  const base = shuffle(QUESTIONS_BASE);
+  return base.map(q => {
+    const optionOrder = shuffle(q.options.map((text,i)=>({text,isCorrect:i===q.correct})));
+    return {
+      category: q.category,
+      scenario: q.scenario,
+      explanation: q.explanation,
+      ref: q.ref,
+      options: optionOrder
+    };
+  });
+}
+
+function startQuiz(){
+  questions = buildQuestionSet();
+  current = 0;
+  score = 0;
+  document.getElementById('screen-intro').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progressFill').style.width = ((current)/total*100) + '%';
+  document.getElementById('qCount').textContent = 'P ' + (current+1) + ' / ' + total;
+  document.getElementById('qCategory').textContent = q.category;
+  document.getElementById('scorePill').textContent = score + '/' + current;
+  document.getElementById('qNumber').textContent = String(current+1).padStart(2,'0');
+  document.getElementById('qScenario').textContent = q.scenario;
+
+  const optsWrap = document.getElementById('qOptions');
+  optsWrap.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = '<span class="letter">' + LETTERS[idx] + '</span><span>' + opt.text + '</span>';
+    div.onclick = () => selectOption(idx);
+    optsWrap.appendChild(div);
+  });
+
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectOption(idx){
+  if(answered) return;
+  answered = true;
+  const q = questions[current];
+  const chosen = q.options[idx];
+  const optDivs = document.querySelectorAll('#qOptions .option');
+
+  optDivs.forEach((div, i) => {
+    div.classList.add('disabled');
+    if(q.options[i].isCorrect){
+      div.classList.add(i===idx ? 'selected-correct' : 'reveal-correct');
+    } else if(i===idx){
+      div.classList.add('selected-wrong');
+    }
+    div.onclick = null;
+  });
+
+  const fb = document.getElementById('feedback');
+  const bar = document.getElementById('feedbackBar');
+  const text = document.getElementById('feedbackText');
+  const ref = document.getElementById('feedbackRef');
+
+  if(chosen.isCorrect){
+    score++;
+    bar.className = 'feedback-bar correct';
+    bar.textContent = '✓ Correcto';
+  } else {
+    bar.className = 'feedback-bar wrong';
+    const correctOpt = q.options.find(o=>o.isCorrect);
+    bar.textContent = '✗ Incorrecto — era: ' + correctOpt.text;
+  }
+  text.textContent = q.explanation;
+  ref.textContent = q.ref;
+
+  fb.style.display = 'block';
+  document.getElementById('scorePill').textContent = score + '/' + (current+1);
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = (current === questions.length-1) ? 'Ver resultado →' : 'Siguiente →';
+  nextBtn.style.display = 'block';
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= questions.length){
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult(){
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'block';
+
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+
+  document.getElementById('resultScore').textContent = score + ' / ' + total;
+
+  let verdict;
+  if(pct >= 95){
+    verdict = 'Referí Cabecera. Ya le podés explicar el reglamento a todo el torneo.';
+  } else if(pct >= 70){
+    verdict = 'Referí de torneo. Te podrían poner en una final sin miedo.';
+  } else if(pct >= 50){
+    verdict = 'Zafás. Sobrevivís un amistoso si todo el mundo está de buen humor.';
+  } else if(pct >= 25){
+    verdict = 'Todavía te falta. Repasá el reglamento antes de agarrar el silbato.';
+  } else {
+    verdict = 'Auxilio. Ni te acerques al silbato todavía.';
+  }
+  document.getElementById('resultVerdict').textContent = verdict;
+
+  const circumference = 2 * Math.PI * 75;
+  const ringFg = document.getElementById('ringFg');
+  ringFg.style.strokeDasharray = circumference;
+  ringFg.style.strokeDashoffset = circumference;
+  document.getElementById('ringFrac').textContent = score + '/' + total;
+  document.getElementById('ringPct').textContent = pct + '% correcto';
+
+  requestAnimationFrame(() => {
+    const offset = circumference - (pct/100)*circumference;
+    ringFg.style.strokeDashoffset = offset;
+  });
+}
+
+function restartQuiz(){
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-intro').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
